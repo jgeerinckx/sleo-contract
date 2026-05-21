@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>sLEO Contract</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #11182b;
+      --panel-2: #18223a;
+      --text: #eef3ff;
+      --muted: #9aa8c7;
+      --line: #293553;
+      --good: #41d18b;
+      --bad: #ff6b7a;
+      --warn: #ffd166;
+      --button: #596dff;
+      --button-hover: #7282ff;
+      --disabled: #495168;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1e2a57 0, #0b1020 35%, #080c18 100%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.05;
+      margin: 0 0 8px;
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+
+    p { margin: 0; }
+
+    a { color: #b8c2ff; }
+
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      grid-column: span 12;
+      background: linear-gradient(180deg, rgba(24,34,58,.92), rgba(17,24,43,.92));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.25);
+    }
+
+    .half { grid-column: span 6; }
+    .third { grid-column: span 4; }
+
+    @media (max-width: 820px) {
+      header { display: block; }
+      .half, .third { grid-column: span 12; }
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .row:last-child { border-bottom: 0; }
+    .label { color: var(--muted); }
+    .value { text-align: right; overflow-wrap: anywhere; }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      background: var(--warn);
+      box-shadow: 0 0 18px currentColor;
+    }
+
+    .ok .dot { background: var(--good); }
+    .danger .dot { background: var(--bad); }
+
+    button, select, input {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: var(--panel-2);
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 11px 14px;
+      border: 0;
+      background: var(--button);
+      font-weight: 800;
+      transition: transform .12s ease, background .12s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: var(--button-hover);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      background: var(--disabled);
+      color: #aab2ca;
+    }
+
+    button.secondary {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.07);
+    }
+
+    button.danger {
+      background: #bd3751;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 12px 13px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .stack { display: grid; gap: 12px; }
+
+    .notice {
+      border-radius: 16px;
+      border: 1px solid rgba(255,209,102,.28);
+      background: rgba(255,209,102,.08);
+      padding: 14px;
+      color: #ffe6a3;
+    }
+
+    .error {
+      border-radius: 16px;
+      border: 1px solid rgba(255,107,122,.28);
+      background: rgba(255,107,122,.08);
+      padding: 14px;
+      color: #ffc4cb;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      border-radius: 16px;
+      border: 1px solid rgba(65,209,139,.28);
+      background: rgba(65,209,139,.08);
+      padding: 14px;
+      color: #b9f8d7;
+      overflow-wrap: anywhere;
+    }
+
+    .small { font-size: 13px; }
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>sLEO Contract</h1>
+        <p class="muted">Independent UI for the verified <span class="mono">StakerWithRewards</span> contract on Arbitrum One. <span class="mono">v13-network-guard-custom</span></p>
+      </div>
+      <div id="pausedBadge" class="status">
+        <span class="dot"></span>
+        <span>Checking paused…</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card half stack">
+        <h2>Wallet</h2>
+        <p class="muted small">Works with injected extension wallets: MetaMask, Rabby, Brave Wallet, Coinbase Wallet extension, Keplr EVM, and similar EIP-1193 / EIP-6963 wallets. WalletConnect is included too.</p>
+        <select id="walletSelect"></select>
+        <button id="connectBtn">Connect wallet</button>
+        <div id="walletInfo" class="muted small">Not connected.</div>
+        <div class="row">
+          <span class="label">Current wallet network</span>
+          <span id="walletNetwork" class="value">Not connected</span>
+        </div>
+        <button id="switchNetworkBtn" class="secondary" disabled>Switch wallet to Arbitrum</button>
+        <div class="row">
+          <span class="label">Arbitrum ETH balance</span>
+          <span id="ethBalance" class="value">—</span>
+        </div>
+        <div class="row">
+          <span class="label">Current gas price</span>
+          <span id="gasPrice" class="value">—</span>
+        </div>
+      </div>
+
+      <div class="card half stack">
+        <h2>Contract</h2>
+        <div class="row">
+          <span class="label">Contract</span>
+          <span class="value mono"><a href="https://arbiscan.io/address/0xab3657d48d4bcaaa4bb3cd24a3d0dfccd70ede5c#readContract" target="_blank" rel="noreferrer">0xab3657…de5c</a></span>
+        </div>
+        <div class="row">
+          <span class="label">Network</span>
+          <span class="value">Arbitrum One</span>
+        </div>
+        <button id="refreshBtn" class="secondary">Refresh data</button>
+      </div>
+
+      <div class="card third">
+        <h2>Your staked balance</h2>
+        <p id="stakedBalance" style="font-size:28px;font-weight:900;letter-spacing:-.03em;">—</p>
+        <p id="stakedSymbol" class="muted small">Connect wallet to read.</p>
+      </div>
+
+      <div class="card third">
+        <h2>Claimable rewards</h2>
+        <p id="earnedBalance" style="font-size:28px;font-weight:900;letter-spacing:-.03em;">—</p>
+        <p id="earnedSymbol" class="muted small">Connect wallet to read.</p>
+      </div>
+
+      <div class="card third">
+        <h2>Total staked</h2>
+        <p id="totalStaked" style="font-size:28px;font-weight:900;letter-spacing:-.03em;">—</p>
+        <p id="totalStakedSymbol" class="muted small">Loaded from contract.</p>
+      </div>
+
+      <div class="card half stack">
+        <h2>Actions</h2>
+        <div class="actions">
+          <button id="simulateClaimBtn" class="secondary" disabled>Simulate claim only</button>
+          <button id="claimBtn" disabled>Claim rewards only</button>
+
+          <button id="simulateExitBtn" class="secondary" disabled>Simulate exit</button>
+          <button id="exitBtn" class="danger" disabled>Exit: withdraw all + claim</button>
+
+          <input id="withdrawAmount" class="full" placeholder="Amount to withdraw, example: 123.456" inputmode="decimal" />
+          <button id="simulateWithdrawBtn" class="secondary" disabled>Simulate withdraw + claim</button>
+          <button id="withdrawBtn" disabled>Withdraw amount + claim</button>
+        </div>
+        <p class="muted small">Simulation uses <span class="mono">eth_call</span>, so it does not move funds or require a signature. It only checks whether the transaction would likely revert right now.</p>
+        <p class="muted small">Normal <span class="mono">withdraw(amount)</span> appears to pay pending rewards too. I intentionally did not expose <span class="mono">withdrawForfeitRewards(amount)</span>, because that function withdraws without rewards.</p>
+      </div>
+
+      <div class="card half stack">
+        <h2>Reward period</h2>
+        <div class="row">
+          <span class="label">Paused</span>
+          <span id="pausedText" class="value">—</span>
+        </div>
+        <div class="row">
+          <span class="label">Reward rate</span>
+          <span id="rewardRate" class="value">—</span>
+        </div>
+        <div class="row">
+          <span class="label">Period finish</span>
+          <span id="periodFinish" class="value">—</span>
+        </div>
+        <div class="row">
+          <span class="label">Duration</span>
+          <span id="duration" class="value">—</span>
+        </div>
+      </div>
+      <div class="card full stack">
+        <h2>Contract coverage</h2>
+        <p class="muted small">This is a lightweight safety check only. It does not scan every historical user. It checks whether the contract holds enough staking tokens to cover all sLEO, and whether the contract currently holds enough reward token to cover the connected wallet's claimable rewards.</p>
+        <div class="row"><span class="label">Staking token</span><span id="coverageStakingToken" class="value">—</span></div>
+        <div class="row"><span class="label">Staking token held by contract</span><span id="stakingTokenHeld" class="value">—</span></div>
+        <div class="row"><span class="label">Required to return all sLEO</span><span id="stakingTokenRequired" class="value">—</span></div>
+        <div class="row"><span class="label">Principal coverage</span><span id="principalCoverage" class="value">—</span></div>
+        <div class="row"><span class="label">Reward token</span><span id="coverageRewardToken" class="value">—</span></div>
+        <div class="row"><span class="label">Reward token held by contract</span><span id="rewardTokenHeld" class="value">—</span></div>
+        <div class="row"><span class="label">Your claimable rewards</span><span id="yourRewardRequired" class="value">Connect wallet to check.</span></div>
+        <div class="row"><span class="label">Your reward coverage</span><span id="yourRewardCoverage" class="value">Connect wallet to check.</span></div>
+        <button id="coverageRefreshBtn" class="secondary">Refresh coverage</button>
+        <p class="muted small">For everyone's unpaid rewards, an indexer/script is better than making every browser scan logs. This page intentionally avoids the slow full-user scan.</p>
+      </div>
+
+
+      <div class="card full stack">
+        <h2>Status / transaction result</h2>
+        <div id="message" class="notice">Load the page from localhost, not by double-clicking the file. Example: <span class="mono">python -m http.server 5173</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+
+    const CONTRACT_ADDRESS = "0xab3657d48d4bcaaa4bb3cd24a3d0dfccd70ede5c";
+    const ARBITRUM_CHAIN_ID_HEX = "0xa4b1";
+    const ARBITRUM_CHAIN_ID = 42161n;
+    const ARBITRUM_RPC = "https://arb1.arbitrum.io/rpc";
+
+    // WalletConnect / Reown setup:
+    // 1) Create a project in the Reown / WalletConnect dashboard.
+    // 2) Copy the Project ID.
+    // 3) Paste it below between the quotes on the WALLETCONNECT_PROJECT_ID line only.
+    // The Project ID is public in frontend code, but using your own ID avoids quota/analytics pollution.
+    const WALLETCONNECT_PROJECT_ID = "8fc036dc72293828303f3ca7ccb74697"; // <-- paste your Reown/WalletConnect Project ID between these quotes only
+    const WALLETCONNECT_READY = WALLETCONNECT_PROJECT_ID.trim().length > 0 && !WALLETCONNECT_PROJECT_ID.includes("PASTE") && !WALLETCONNECT_PROJECT_ID.includes("YOUR_PROJECT_ID");
+
+    const CONTRACT_ABI = [
+      "function name() view returns (string)",
+      "function symbol() view returns (string)",
+      "function decimals() view returns (uint8)",
+      "function balanceOf(address account) view returns (uint256)",
+      "function earned(address account) view returns (uint256)",
+      "function getReward()",
+      "function withdraw(uint256 amount)",
+      "function exit()",
+      "function paused() view returns (bool)",
+      "function stakingToken() view returns (address)",
+      "function rewardsToken() view returns (address)",
+      "function stakingTokenDecimals() view returns (uint8)",
+      "function totalSupply() view returns (uint256)",
+      "function periodFinish() view returns (uint256)",
+      "function duration() view returns (uint256)",
+      "function rewardRate() view returns (uint256)",
+      "function rewardRatePrecision() view returns (uint256)",
+      "function getRewardForDuration() view returns (uint256)"
+    ];
+
+    const ERC20_ABI = [
+      "function symbol() view returns (string)",
+      "function decimals() view returns (uint8)",
+      "function balanceOf(address account) view returns (uint256)"
+    ];
+
+    let injectedWallets = [];
+    let selectedProvider = null;
+    let walletConnectProvider = null;
+    let browserProvider = null;
+    let signer = null;
+    let account = null;
+    let walletChainId = null;
+    let readProvider = new ethers.JsonRpcProvider(ARBITRUM_RPC);
+    let readContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+    let writeContract = null;
+    let receiptDecimals = 3;
+    let rewardDecimals = 3;
+    let receiptSymbol = "sLEO";
+    let rewardSymbol = "USDC";
+    let lastStaked = 0n;
+    let lastEarned = 0n;
+    let lastEthBalance = null;
+    let lastGasPrice = null;
+    let stakingTokenAddress = null;
+    let rewardsTokenAddress = null;
+    let latestTotalSupply = 0n;
+    let latestStakingTokenHeld = 0n;
+    let latestRewardTokenHeld = 0n;
+    let stakingTokenMeta = { symbol: "LEO", decimals: 3 };
+    let rewardsTokenMeta = { symbol: "USDC", decimals: 6 };
+
+    const $ = (id) => document.getElementById(id);
+
+    const el = {
+      pausedBadge: $("pausedBadge"),
+      walletSelect: $("walletSelect"),
+      connectBtn: $("connectBtn"),
+      refreshBtn: $("refreshBtn"),
+      walletInfo: $("walletInfo"),
+      walletNetwork: $("walletNetwork"),
+      switchNetworkBtn: $("switchNetworkBtn"),
+      ethBalance: $("ethBalance"),
+      gasPrice: $("gasPrice"),
+      stakedBalance: $("stakedBalance"),
+      stakedSymbol: $("stakedSymbol"),
+      earnedBalance: $("earnedBalance"),
+      earnedSymbol: $("earnedSymbol"),
+      totalStaked: $("totalStaked"),
+      totalStakedSymbol: $("totalStakedSymbol"),
+      simulateClaimBtn: $("simulateClaimBtn"),
+      claimBtn: $("claimBtn"),
+      simulateExitBtn: $("simulateExitBtn"),
+      exitBtn: $("exitBtn"),
+      simulateWithdrawBtn: $("simulateWithdrawBtn"),
+      withdrawBtn: $("withdrawBtn"),
+      withdrawAmount: $("withdrawAmount"),
+      pausedText: $("pausedText"),
+      rewardRate: $("rewardRate"),
+      periodFinish: $("periodFinish"),
+      duration: $("duration"),
+      coverageStakingToken: $("coverageStakingToken"),
+      stakingTokenHeld: $("stakingTokenHeld"),
+      stakingTokenRequired: $("stakingTokenRequired"),
+      principalCoverage: $("principalCoverage"),
+      coverageRewardToken: $("coverageRewardToken"),
+      rewardTokenHeld: $("rewardTokenHeld"),
+      yourRewardRequired: $("yourRewardRequired"),
+      yourRewardCoverage: $("yourRewardCoverage"),
+      coverageRefreshBtn: $("coverageRefreshBtn"),
+      message: $("message")
+    };
+
+    function setMessage(text, type = "notice") {
+      el.message.className = type;
+      el.message.textContent = text;
+    }
+
+    function shortAddress(address) {
+      return `${address.slice(0, 6)}…${address.slice(-4)}`;
+    }
+
+    function formatToken(value, decimals, maxDecimals = 6) {
+      const raw = ethers.formatUnits(value ?? 0n, decimals);
+      const [whole, frac = ""] = raw.split(".");
+      const trimmed = frac.slice(0, maxDecimals).replace(/0+$/, "");
+      return trimmed ? `${whole}.${trimmed}` : whole;
+    }
+
+    function formatEth(value, maxDecimals = 8) {
+      return `${formatToken(value ?? 0n, 18, maxDecimals)} ETH`;
+    }
+
+    function formatGwei(valueWei, maxDecimals = 6) {
+      return `${formatToken(valueWei ?? 0n, 9, maxDecimals)} gwei`;
+    }
+
+    function coveragePercentText(held, required) {
+      if (required === 0n) return "OK — no supply to cover";
+      const basisPoints = held * 10000n / required;
+      const whole = basisPoints / 100n;
+      const frac = (basisPoints % 100n).toString().padStart(2, "0");
+      return `${held >= required ? "OK" : "NOT ENOUGH"} — ${whole}.${frac}%`;
+    }
+
+    function tokenLink(address, meta) {
+      if (!address) return "—";
+      return `<a href="https://arbiscan.io/token/${address}" target="_blank" rel="noreferrer">${meta.symbol} ${address.slice(0, 8)}…${address.slice(-6)}</a>`;
+    }
+
+    function formatSignedTokenDiff(held, required, decimals, symbol) {
+      const diff = held >= required ? held - required : required - held;
+      const label = held >= required ? "extra" : "short";
+      return `${coveragePercentText(held, required)} (${formatToken(diff, decimals)} ${symbol} ${label})`;
+    }
+
+    function formatDateFromSeconds(seconds) {
+      const n = Number(seconds);
+      if (!n) return "—";
+      return new Date(n * 1000).toLocaleString();
+    }
+
+    function formatDuration(seconds) {
+      const n = Number(seconds);
+      if (!n) return "—";
+      const days = Math.floor(n / 86400);
+      const hours = Math.floor((n % 86400) / 3600);
+      const mins = Math.floor((n % 3600) / 60);
+      return `${days}d ${hours}h ${mins}m`;
+    }
+
+    function friendlyError(error) {
+      console.error(error);
+      return error?.shortMessage
+        || error?.reason
+        || error?.info?.error?.message
+        || error?.message
+        || String(error);
+    }
+
+    function setPausedBadge(isPaused) {
+      el.pausedBadge.classList.remove("ok", "danger");
+      if (isPaused) {
+        el.pausedBadge.classList.add("danger");
+        el.pausedBadge.querySelector("span:last-child").textContent = "Contract paused";
+        el.pausedText.textContent = "true — writes may revert";
+      } else {
+        el.pausedBadge.classList.add("ok");
+        el.pausedBadge.querySelector("span:last-child").textContent = "Not paused";
+        el.pausedText.textContent = "false";
+      }
+    }
+
+    function chainName(chainId) {
+      const known = new Map([
+        [1n, "Ethereum Mainnet"],
+        [42161n, "Arbitrum One"],
+        [137n, "Polygon"],
+        [10n, "Optimism"],
+        [8453n, "Base"],
+        [56n, "BNB Smart Chain"],
+        [43114n, "Avalanche"],
+        [42170n, "Arbitrum Nova"]
+      ]);
+      if (chainId == null) return "Unknown";
+      return `${known.get(chainId) || "Unknown network"} (${chainId.toString()})`;
+    }
+
+    function isWalletOnArbitrum() {
+      return walletChainId === ARBITRUM_CHAIN_ID;
+    }
+
+    function setActionButtonsEnabled(enabled) {
+      el.simulateClaimBtn.disabled = !enabled;
+      el.claimBtn.disabled = !enabled;
+      el.simulateExitBtn.disabled = !enabled;
+      el.exitBtn.disabled = !enabled;
+      el.simulateWithdrawBtn.disabled = !enabled;
+      el.withdrawBtn.disabled = !enabled;
+    }
+
+    function updateActionButtons() {
+      const readyForWrites = Boolean(account && writeContract && isWalletOnArbitrum());
+      setActionButtonsEnabled(readyForWrites);
+      el.switchNetworkBtn.disabled = !selectedProvider || !account || readyForWrites;
+    }
+
+    async function updateNetworkState() {
+      if (!selectedProvider || !account) {
+        walletChainId = null;
+        el.walletNetwork.textContent = "Not connected";
+        el.walletNetwork.style.color = "";
+        updateActionButtons();
+        return false;
+      }
+
+      try {
+        const chainIdHex = await selectedProvider.request({ method: "eth_chainId" });
+        walletChainId = BigInt(chainIdHex);
+        const onArbitrum = isWalletOnArbitrum();
+        el.walletNetwork.textContent = onArbitrum ? "Arbitrum One (42161)" : `Wrong network: ${chainName(walletChainId)}`;
+        el.walletNetwork.style.color = onArbitrum ? "var(--good)" : "var(--warn)";
+        updateActionButtons();
+        return onArbitrum;
+      } catch (error) {
+        walletChainId = null;
+        el.walletNetwork.textContent = `Could not read network: ${friendlyError(error)}`;
+        el.walletNetwork.style.color = "var(--bad)";
+        updateActionButtons();
+        return false;
+      }
+    }
+
+    async function requestSwitchToArbitrum() {
+      if (!selectedProvider) throw new Error("Connect wallet first.");
+
+      try {
+        await selectedProvider.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: ARBITRUM_CHAIN_ID_HEX }]
+        });
+      } catch (switchError) {
+        if (switchError?.code === 4902) {
+          await selectedProvider.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: ARBITRUM_CHAIN_ID_HEX,
+              chainName: "Arbitrum One",
+              nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+              rpcUrls: [ARBITRUM_RPC],
+              blockExplorerUrls: ["https://arbiscan.io"]
+            }]
+          });
+        } else {
+          throw switchError;
+        }
+      }
+
+      return updateNetworkState();
+    }
+
+    async function trySwitchToArbitrum(showSuccess = true) {
+      try {
+        setMessage("Asking wallet to switch to Arbitrum One…", "notice");
+        const onArbitrum = await requestSwitchToArbitrum();
+        if (onArbitrum && showSuccess) {
+          setMessage("Wallet is on Arbitrum One. You can simulate first, then send the transaction if it passes.", "success");
+        } else if (!onArbitrum) {
+          setMessage("The switch request finished, but the wallet still does not report Arbitrum One. Select Arbitrum manually in your wallet, then refresh data.", "error");
+        }
+        await refreshAll();
+        return onArbitrum;
+      } catch (error) {
+        await updateNetworkState();
+        setMessage(`Could not auto-switch to Arbitrum One. Some wallets, especially Keplr EVM, may require manual network selection.
+
+${friendlyError(error)}`, "error");
+        return false;
+      }
+    }
+
+    async function requireArbitrum(label) {
+      const onArbitrum = await updateNetworkState();
+      if (onArbitrum) return true;
+      setMessage(`${label}: wallet is not on Arbitrum One. Select Arbitrum in your wallet or click “Switch wallet to Arbitrum” first.`, "error");
+      return false;
+    }
+
+    function addDetectedWallet(wallet) {
+      if (!wallet?.provider) return;
+      const id = wallet.id || wallet.name || String(injectedWallets.length);
+      if (injectedWallets.some((existing) => (existing.id || existing.name) === id || existing.provider === wallet.provider)) return;
+      injectedWallets.push(wallet);
+    }
+
+    function detectKeplrEvmProvider() {
+      if (window.keplr?.ethereum) {
+        addDetectedWallet({
+          id: "keplr-evm",
+          name: "Keplr EVM",
+          provider: window.keplr.ethereum,
+          isKeplr: true
+        });
+      }
+    }
+
+    function addWalletConnectOption() {
+      addDetectedWallet({
+        id: "walletconnect",
+        name: WALLETCONNECT_READY
+          ? "WalletConnect / mobile wallets"
+          : "WalletConnect / mobile wallets — paste Project ID first",
+        type: "walletconnect",
+        provider: { isWalletConnectPlaceholder: true }
+      });
+    }
+
+    async function createWalletConnectProvider() {
+      if (!WALLETCONNECT_READY) {
+        throw new Error("WalletConnect is not configured yet. Open index.html and paste your Reown/WalletConnect Project ID between the quotes on the WALLETCONNECT_PROJECT_ID line only.");
+      }
+
+      setMessage("Loading WalletConnect modal…", "notice");
+
+      const { EthereumProvider } = await import("https://esm.sh/@walletconnect/ethereum-provider@2.22.4");
+      const metadataUrl = window.location.origin && window.location.origin !== "null"
+        ? window.location.origin
+        : "http://localhost:5173";
+
+      walletConnectProvider = await EthereumProvider.init({
+        projectId: WALLETCONNECT_PROJECT_ID,
+        metadata: {
+          name: "sLEO Contract Tester",
+          description: "Independent UI to claim or withdraw from the sLEO staking contract on Arbitrum One. Normal withdraw is labelled as withdraw + claim because the contract also has withdrawForfeitRewards.",
+          url: metadataUrl,
+          icons: []
+        },
+        showQrModal: true,
+        chains: [42161],
+        rpcMap: {
+          42161: ARBITRUM_RPC
+        }
+      });
+
+      await walletConnectProvider.enable();
+      return walletConnectProvider;
+    }
+
+    function renderWallets() {
+      addWalletConnectOption();
+      detectKeplrEvmProvider();
+      el.walletSelect.innerHTML = "";
+
+      if (!injectedWallets.some((wallet) => wallet.type !== "walletconnect") && window.ethereum) {
+        addDetectedWallet({
+          id: "legacy-injected",
+          name: window.ethereum.isMetaMask ? "Injected wallet / MetaMask" : "Injected wallet",
+          provider: window.ethereum
+        });
+      }
+
+      if (!injectedWallets.length) {
+        const option = document.createElement("option");
+        option.textContent = "No injected wallet found";
+        option.value = "";
+        el.walletSelect.appendChild(option);
+        el.connectBtn.disabled = true;
+        return;
+      }
+
+      const seen = new Set();
+      injectedWallets = injectedWallets.filter((wallet) => {
+        const key = wallet.id || wallet.name || wallet.type;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      injectedWallets.forEach((wallet, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = wallet.name;
+        el.walletSelect.appendChild(option);
+      });
+
+      el.connectBtn.disabled = false;
+    }
+
+    window.addEventListener("eip6963:announceProvider", (event) => {
+      const detail = event.detail;
+      if (!detail?.provider || !detail?.info) return;
+      addDetectedWallet({
+        id: detail.info.uuid,
+        name: detail.info.name || "Injected wallet",
+        provider: detail.provider
+      });
+      renderWallets();
+    });
+
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+    setTimeout(renderWallets, 300);
+
+    async function connectWallet() {
+      try {
+        const selected = injectedWallets[Number(el.walletSelect.value)];
+        if (!selected) throw new Error("No wallet selected.");
+        if (selected.type === "walletconnect") {
+          selectedProvider = await createWalletConnectProvider();
+        } else {
+          selectedProvider = selected.provider;
+
+          if (selected.isKeplr && typeof selectedProvider.enable === "function") {
+            await selectedProvider.enable();
+          }
+
+          await selectedProvider.request({ method: "eth_requestAccounts" });
+        }
+
+        browserProvider = new ethers.BrowserProvider(selectedProvider, "any");
+        signer = await browserProvider.getSigner();
+        account = await signer.getAddress();
+        writeContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+
+        el.walletInfo.innerHTML = `Connected: <span class="mono">${shortAddress(account)}</span> with ${selected.name}`;
+        setMessage("Wallet connected. Checking network…", "notice");
+
+        selectedProvider.on?.("accountsChanged", () => window.location.reload());
+        selectedProvider.on?.("chainChanged", async () => {
+          await updateNetworkState();
+          await refreshAll();
+        });
+
+        await updateNetworkState();
+        if (!isWalletOnArbitrum()) {
+          await trySwitchToArbitrum(false);
+        }
+        await refreshAll();
+      } catch (error) {
+        setMessage(friendlyError(error), "error");
+      }
+    }
+
+    async function loadTokenMeta(tokenAddress, fallbackSymbol, fallbackDecimals) {
+      try {
+        const token = new ethers.Contract(tokenAddress, ERC20_ABI, readProvider);
+        const [symbol, decimals] = await Promise.all([token.symbol(), token.decimals()]);
+        return { symbol, decimals: Number(decimals) };
+      } catch {
+        return { symbol: fallbackSymbol, decimals: fallbackDecimals };
+      }
+    }
+
+    async function refreshGasInfo() {
+      if (!account) {
+        el.ethBalance.textContent = "—";
+        el.gasPrice.textContent = "—";
+        return;
+      }
+
+      try {
+        // Use the Arbitrum RPC directly so the displayed gas balance is still useful
+        // even when the connected wallet is currently showing Ethereum or another chain.
+        const [balance, feeData] = await Promise.all([
+          readProvider.getBalance(account),
+          readProvider.getFeeData()
+        ]);
+        lastEthBalance = balance;
+        lastGasPrice = feeData.gasPrice ?? feeData.maxFeePerGas ?? 0n;
+        el.ethBalance.textContent = formatEth(balance, 8);
+        el.gasPrice.textContent = lastGasPrice ? formatGwei(lastGasPrice, 6) : "Unavailable";
+      } catch (error) {
+        el.ethBalance.textContent = "Could not read";
+        el.gasPrice.textContent = "Could not read";
+      }
+    }
+
+    async function estimateGasCost(data) {
+      const [gas, feeData, balance] = await Promise.all([
+        browserProvider.estimateGas({ from: account, to: CONTRACT_ADDRESS, data }),
+        browserProvider.getFeeData(),
+        browserProvider.getBalance(account)
+      ]);
+      const gasPrice = feeData.gasPrice ?? feeData.maxFeePerGas ?? 0n;
+      const estimatedCost = gas * gasPrice;
+      const bufferCost = estimatedCost * 12n / 10n;
+      return { gas, gasPrice, estimatedCost, bufferCost, balance, enough: balance >= bufferCost };
+    }
+
+    function gasCheckText(check) {
+      return [
+        `Estimated gas: ${check.gas.toString()} units.`,
+        `Current gas price: ${formatGwei(check.gasPrice, 6)}.`,
+        `Estimated fee: ${formatEth(check.estimatedCost, 10)}.`,
+        `With 20% safety buffer: ${formatEth(check.bufferCost, 10)}.`,
+        `Wallet ETH balance on Arbitrum: ${formatEth(check.balance, 8)}.`,
+        check.enough
+          ? "Gas balance check: OK, you appear to have enough ETH for this transaction."
+          : "Gas balance check: NOT ENOUGH ETH. Your wallet will likely reject or fail the real transaction."
+      ].join("\n");
+    }
+
+    async function refreshCoverage(showMessage = false) {
+      try {
+        el.coverageRefreshBtn.disabled = true;
+
+        const [stakingToken, rewardsToken, totalSupply] = await Promise.all([
+          readContract.stakingToken(),
+          readContract.rewardsToken(),
+          readContract.totalSupply()
+        ]);
+
+        stakingTokenAddress = stakingToken;
+        rewardsTokenAddress = rewardsToken;
+        latestTotalSupply = totalSupply;
+
+        const stakingTokenContract = new ethers.Contract(stakingToken, ERC20_ABI, readProvider);
+        const rewardTokenContract = new ethers.Contract(rewardsToken, ERC20_ABI, readProvider);
+
+        const [loadedStakingMeta, loadedRewardsMeta, stakingHeld, rewardHeld] = await Promise.all([
+          loadTokenMeta(stakingToken, receiptSymbol || "LEO", receiptDecimals || 3),
+          loadTokenMeta(rewardsToken, rewardSymbol || "USDC", rewardDecimals || 6),
+          stakingTokenContract.balanceOf(CONTRACT_ADDRESS),
+          rewardTokenContract.balanceOf(CONTRACT_ADDRESS)
+        ]);
+
+        stakingTokenMeta = loadedStakingMeta;
+        rewardsTokenMeta = loadedRewardsMeta;
+        latestStakingTokenHeld = stakingHeld;
+        latestRewardTokenHeld = rewardHeld;
+
+        el.coverageStakingToken.innerHTML = tokenLink(stakingToken, stakingTokenMeta);
+        el.stakingTokenHeld.textContent = `${formatToken(stakingHeld, stakingTokenMeta.decimals)} ${stakingTokenMeta.symbol}`;
+        el.stakingTokenRequired.textContent = `${formatToken(totalSupply, receiptDecimals)} ${receiptSymbol}`;
+        el.principalCoverage.textContent = formatSignedTokenDiff(stakingHeld, totalSupply, stakingTokenMeta.decimals, stakingTokenMeta.symbol);
+
+        el.coverageRewardToken.innerHTML = tokenLink(rewardsToken, rewardsTokenMeta);
+        el.rewardTokenHeld.textContent = `${formatToken(rewardHeld, rewardsTokenMeta.decimals)} ${rewardsTokenMeta.symbol}`;
+
+        if (account) {
+          const earned = await readContract.earned(account);
+          lastEarned = earned;
+          el.yourRewardRequired.textContent = `${formatToken(earned, rewardsTokenMeta.decimals)} ${rewardsTokenMeta.symbol}`;
+          el.yourRewardCoverage.textContent = formatSignedTokenDiff(rewardHeld, earned, rewardsTokenMeta.decimals, rewardsTokenMeta.symbol);
+        } else {
+          el.yourRewardRequired.textContent = "Connect wallet to check.";
+          el.yourRewardCoverage.textContent = "Connect wallet to check.";
+        }
+
+        if (showMessage) {
+          const principalOk = stakingHeld >= totalSupply;
+          const rewardOk = !account || rewardHeld >= lastEarned;
+          setMessage(`Coverage refreshed. Principal coverage: ${principalOk ? "OK" : "NOT ENOUGH"}. Your reward coverage: ${account ? (rewardOk ? "OK" : "NOT ENOUGH") : "connect wallet to check"}.`, principalOk && rewardOk ? "success" : "error");
+        }
+      } catch (error) {
+        setMessage(`Coverage refresh failed:\n${friendlyError(error)}`, "error");
+      } finally {
+        el.coverageRefreshBtn.disabled = false;
+      }
+    }
+
+    async function refreshGlobal() {
+      try {
+        const [
+          paused,
+          symbol,
+          decimals,
+          totalSupply,
+          stakingToken,
+          rewardsToken,
+          periodFinish,
+          duration,
+          rewardRate,
+          rewardRatePrecision
+        ] = await Promise.all([
+          readContract.paused(),
+          readContract.symbol(),
+          readContract.decimals(),
+          readContract.totalSupply(),
+          readContract.stakingToken(),
+          readContract.rewardsToken(),
+          readContract.periodFinish(),
+          readContract.duration(),
+          readContract.rewardRate(),
+          readContract.rewardRatePrecision().catch(() => 1n)
+        ]);
+
+        receiptSymbol = symbol;
+        receiptDecimals = Number(decimals);
+        stakingTokenAddress = stakingToken;
+        rewardsTokenAddress = rewardsToken;
+        latestTotalSupply = totalSupply;
+        stakingTokenMeta = await loadTokenMeta(stakingToken, "LEO", receiptDecimals);
+        const rewardMeta = await loadTokenMeta(rewardsToken, "USDC", 6);
+        rewardsTokenMeta = rewardMeta;
+        rewardSymbol = rewardMeta.symbol;
+        rewardDecimals = rewardMeta.decimals;
+
+        setPausedBadge(Boolean(paused));
+        el.totalStaked.textContent = formatToken(totalSupply, receiptDecimals);
+        el.totalStakedSymbol.textContent = receiptSymbol;
+        el.periodFinish.textContent = formatDateFromSeconds(periodFinish);
+        el.duration.textContent = formatDuration(duration);
+
+        // rewardRate is usually scaled by rewardRatePrecision in this contract, so display the raw value and the precision.
+        el.rewardRate.textContent = `${rewardRate.toString()} raw / precision ${rewardRatePrecision.toString()}`;
+
+        if (!account) {
+          el.stakedSymbol.textContent = receiptSymbol;
+          el.earnedSymbol.textContent = rewardSymbol;
+        }
+      } catch (error) {
+        setMessage(`Could not read global contract data: ${friendlyError(error)}`, "error");
+      }
+    }
+
+    async function refreshUser() {
+      if (!account) return;
+      try {
+        await updateNetworkState();
+        // User read data does not need the wallet network. Read from the Arbitrum RPC
+        // so users can still see their balances before manually switching wallets.
+        const [staked, earned] = await Promise.all([
+          readContract.balanceOf(account),
+          readContract.earned(account)
+        ]);
+
+        lastStaked = staked;
+        lastEarned = earned;
+        await refreshGasInfo();
+        el.stakedBalance.textContent = formatToken(staked, receiptDecimals);
+        el.stakedSymbol.textContent = receiptSymbol;
+        el.earnedBalance.textContent = formatToken(earned, rewardDecimals);
+        el.earnedSymbol.textContent = rewardSymbol;
+      } catch (error) {
+        setMessage(`Could not read your wallet data: ${friendlyError(error)}`, "error");
+      }
+    }
+
+    async function refreshAll() {
+      await refreshGlobal();
+      await refreshUser();
+      await refreshCoverage(false);
+      if (account) {
+        const onArbitrum = await updateNetworkState();
+        if (onArbitrum) {
+          setMessage("Data loaded. You can simulate first, then send the transaction if it passes.", "success");
+        } else {
+          setMessage("Data loaded, but your wallet is not on Arbitrum One. Read-only data is shown from the Arbitrum RPC. Switch the wallet to Arbitrum before simulating or sending transactions.", "notice");
+        }
+      }
+    }
+
+    async function runTx(label, action, data = null) {
+      if (!writeContract) {
+        setMessage("Connect wallet first.", "error");
+        return;
+      }
+      if (!(await requireArbitrum(label))) return;
+      try {
+        if (data) {
+          setMessage(`${label}: checking gas balance before opening wallet…`, "notice");
+          const check = await estimateGasCost(data);
+          await refreshGasInfo();
+          if (!check.enough) {
+            setMessage(`${label}: not sending.\n${gasCheckText(check)}`, "error");
+            return;
+          }
+        }
+
+        setMessage(`${label}: waiting for wallet confirmation…`, "notice");
+        const tx = await action();
+        setMessage(`${label}: submitted ${tx.hash}. Waiting for confirmation…`, "notice");
+        const receipt = await tx.wait();
+        setMessage(`${label}: confirmed in block ${receipt.blockNumber}. Tx: ${tx.hash}`, "success");
+        await refreshAll();
+      } catch (error) {
+        setMessage(`${label} failed:\n${friendlyError(error)}`, "error");
+      }
+    }
+
+    async function simulateTx(label, data, previewFn = null) {
+      if (!account || !browserProvider) {
+        setMessage("Connect wallet first.", "error");
+        return false;
+      }
+      if (!(await requireArbitrum(label))) return false;
+
+      try {
+        setMessage(`${label}: simulating with eth_call…`, "notice");
+
+        const blockNumber = await browserProvider.getBlockNumber();
+        let previewText = "";
+        if (previewFn) {
+          try {
+            previewText = await previewFn();
+          } catch (previewError) {
+            previewText = `Expected-result preview failed: ${friendlyError(previewError)}`;
+          }
+        }
+
+        const rawReturn = await browserProvider.call({
+          from: account,
+          to: CONTRACT_ADDRESS,
+          data
+        });
+
+        let gasText = "";
+        try {
+          const check = await estimateGasCost(data);
+          gasText = gasCheckText(check);
+          lastEthBalance = check.balance;
+          lastGasPrice = check.gasPrice;
+          el.ethBalance.textContent = formatEth(check.balance, 8);
+          el.gasPrice.textContent = formatGwei(check.gasPrice, 6);
+        } catch (gasError) {
+          gasText = `Gas/balance estimate failed, but eth_call passed: ${friendlyError(gasError)}`;
+        }
+
+        const returnText = rawReturn === "0x"
+          ? "Raw return: 0x — normal here, because this contract function does not return a value."
+          : `Raw return: ${rawReturn}`;
+
+        setMessage([
+          `${label}: simulation passed at block ${blockNumber}.`,
+          previewText,
+          returnText,
+          gasText,
+          "No funds moved. This only proves the call does not revert right now; the real transaction can still fail if state changes before it confirms."
+        ].filter(Boolean).join("\n"), "success");
+        return true;
+      } catch (error) {
+        setMessage(`${label}: simulation reverted or failed:\n${friendlyError(error)}`, "error");
+        return false;
+      }
+    }
+
+    async function previewClaim() {
+      const earned = await writeContract.earned(account);
+      return `Expected result if sent now: claim about ${formatToken(earned, rewardDecimals)} ${rewardSymbol}. This is rewards only; no stake is withdrawn.`;
+    }
+
+    async function previewWithdraw(amount) {
+      const [staked, earned] = await Promise.all([
+        writeContract.balanceOf(account),
+        writeContract.earned(account)
+      ]);
+      return `Expected result if sent now: withdraw ${formatToken(amount, receiptDecimals)} ${receiptSymbol} and claim the pending reward balance at execution time. Current staked balance: ${formatToken(staked, receiptDecimals)} ${receiptSymbol}. Current displayed pending rewards: ${formatToken(earned, rewardDecimals)} ${rewardSymbol}.`;
+    }
+
+    async function previewExit() {
+      const [staked, earned] = await Promise.all([
+        writeContract.balanceOf(account),
+        writeContract.earned(account)
+      ]);
+      return `Expected result if sent now: withdraw all ${formatToken(staked, receiptDecimals)} ${receiptSymbol} and claim about ${formatToken(earned, rewardDecimals)} ${rewardSymbol}.`;
+    }
+
+    function getWithdrawAmountFromInput() {
+      const value = el.withdrawAmount.value.trim().replace(",", ".");
+      if (!value || Number(value) <= 0) {
+        throw new Error("Enter a withdraw amount first.");
+      }
+      return ethers.parseUnits(value, receiptDecimals);
+    }
+
+    el.connectBtn.addEventListener("click", connectWallet);
+    el.switchNetworkBtn.addEventListener("click", () => trySwitchToArbitrum(true));
+    el.refreshBtn.addEventListener("click", refreshAll);
+    el.coverageRefreshBtn.addEventListener("click", () => refreshCoverage(true));
+
+    el.simulateClaimBtn.addEventListener("click", () => {
+      const data = writeContract.interface.encodeFunctionData("getReward", []);
+      simulateTx("Simulate claim rewards only", data, previewClaim);
+    });
+
+    el.claimBtn.addEventListener("click", () => {
+      const data = writeContract.interface.encodeFunctionData("getReward", []);
+      runTx("Claim rewards only", () => writeContract.getReward(), data);
+    });
+
+    el.simulateExitBtn.addEventListener("click", () => {
+      const data = writeContract.interface.encodeFunctionData("exit", []);
+      simulateTx("Simulate exit", data, previewExit);
+    });
+
+    el.exitBtn.addEventListener("click", () => {
+      const ok = confirm("Exit will call exit(), which withdraws all staked tokens and claims rewards. Continue?");
+      if (!ok) return;
+      const data = writeContract.interface.encodeFunctionData("exit", []);
+      runTx("Exit", () => writeContract.exit(), data);
+    });
+
+    el.simulateWithdrawBtn.addEventListener("click", () => {
+      let amount;
+      try {
+        amount = getWithdrawAmountFromInput();
+      } catch (error) {
+        setMessage(friendlyError(error), "error");
+        return;
+      }
+      const data = writeContract.interface.encodeFunctionData("withdraw", [amount]);
+      simulateTx("Simulate withdraw + claim", data, () => previewWithdraw(amount));
+    });
+
+    el.withdrawBtn.addEventListener("click", () => {
+      let amount;
+      try {
+        amount = getWithdrawAmountFromInput();
+      } catch (error) {
+        setMessage(friendlyError(error), "error");
+        return;
+      }
+      const data = writeContract.interface.encodeFunctionData("withdraw", [amount]);
+      runTx("Withdraw + claim", () => writeContract.withdraw(amount), data);
+    });
+
+    refreshAll();
+  </script>
+</body>
+</html>
